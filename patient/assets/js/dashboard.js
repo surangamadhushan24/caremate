@@ -1,4 +1,3 @@
-/* global bootstrap, JitsiMeetExternalAPI */
 let currentUser = null;
 document.addEventListener('DOMContentLoaded', function () {
   checkAuthStatus();

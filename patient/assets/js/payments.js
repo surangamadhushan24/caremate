@@ -39,8 +39,8 @@ async function initiatePayment(appointmentId, amount) {
       return;
     }
 
-    // For local testing use your ngrok URL, e.g. https://abcd-1234.ngrok-free.app
-    const PUBLIC_BACKEND_URL = 'https://YOUR-NGROK-URL.ngrok-free.app';
+    // For local testing (ngrok)
+    const PUBLIC_BACKEND_URL = 'https://morphing-giddiness-duplex.ngrok-free.dev'; 
 
     const paymentData = {
       appointmentId: appointmentId,
@@ -75,24 +75,31 @@ async function initiatePayment(appointmentId, amount) {
     const paymentResponse = await response.json();
     loading.style.display = 'none';
 
-    if (paymentResponse.status && paymentResponse.status.startsWith('ERROR')) {
-      throw new Error(paymentResponse.status);
+    if (!paymentResponse.success) {
+      throw new Error(paymentResponse.message || 'Failed to initiate payment');
     }
 
-    const data = paymentResponse.paymentData;
-    if (!data) {
+    const payment = paymentResponse.data;
+    if (!payment || typeof payment !== 'object') {
       throw new Error('Payment data missing from server response');
+    }
+    if (payment.status && payment.status.startsWith('ERROR')) {
+      throw new Error(payment.status);
+    }
+    if (!payment.paymentData || typeof payment.paymentData !== 'object' ||
+        !payment.paymentUrl || !payment.payhereOrderId) {
+      throw new Error('Incomplete payment data from server response');
     }
 
     // Remember the order so we can check its status after PayHere redirects back
-    sessionStorage.setItem('pendingOrderId', paymentResponse.payhereOrderId);
+    sessionStorage.setItem('pendingOrderId', payment.payhereOrderId);
 
     // Build the form with DOM APIs (avoids HTML injection / quoting problems)
     const form = document.createElement('form');
     form.id = 'payhere-form';
-    form.action = paymentResponse.paymentUrl;
+    form.action = payment.paymentUrl;
     form.method = 'POST';
-    for (const [key, value] of Object.entries(data)) {
+    for (const [key, value] of Object.entries(payment.paymentData)) {
       const input = document.createElement('input');
       input.type = 'hidden';
       input.name = key;
@@ -122,7 +129,8 @@ async function waitForPaymentCompletion(orderId, maxAttempts = 15, intervalMs = 
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       });
       if (res.ok) {
-        const { status } = await res.json();
+        const statusResponse = await res.json();
+        const status = statusResponse.data?.status;
         if (status === 'COMPLETED') return 'COMPLETED';
         if (['FAILED', 'CANCELLED', 'CHARGEDBACK'].includes(status)) return status;
       }
