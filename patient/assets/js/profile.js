@@ -38,7 +38,7 @@ async function updateProfile() {
       body: JSON.stringify(profileData)
     });
 
-    // Always try to parse JSON (don't rely on Content-Type)
+  
     let result = null;
     try {
       result = await response.json();
@@ -47,7 +47,6 @@ async function updateProfile() {
     }
 
     if (response.ok) {
-      // Handle both wrapped { data: {...} } and plain object
       const updatedProfile = result?.data ?? result;
 
       console.log('Updated profile:', updatedProfile);
@@ -66,7 +65,7 @@ async function updateProfile() {
 
 
 function displayProfile(profile) {
-  // Unwrap ApiResponse if present
+
   if (profile?.data) {
     profile = profile.data;
   }
@@ -76,7 +75,6 @@ function displayProfile(profile) {
     return;
   }
 
-  // ---- Name ----
   let fullName = (profile.name || '').trim();
   if (!fullName || fullName.toLowerCase() === 'null null' || fullName.toLowerCase() === 'null') {
     fullName = '';
@@ -84,18 +82,15 @@ function displayProfile(profile) {
 
   document.getElementById('profile-name').textContent = fullName || 'Patient';
 
-  // ---- Completion % ----
   const fields = ['name', 'email', 'phone', 'age', 'gender', 'address', 'bloodType', 'height', 'weight', 'city', 'country'];
   const filled = fields.filter(f => profile[f] != null && profile[f] !== '').length;
   const completion = Math.round((filled / fields.length) * 100);
   document.getElementById('profile-completion').textContent = `${completion}%`;
 
-  // ---- Split name ----
   const nameParts = fullName.split(/\s+/).filter(Boolean);
   const firstName = nameParts[0] || '';
   const lastName  = nameParts.slice(1).join(' ') || '';
 
-  // ---- Profile form ----
   document.getElementById('profile-first-name').value = firstName;
   document.getElementById('profile-last-name').value  = lastName;
   document.getElementById('profile-email').value      = profile.email   || '';
@@ -105,7 +100,6 @@ function displayProfile(profile) {
   document.getElementById('profile-city').value       = profile.city    || '';
   document.getElementById('profile-country').value    = profile.country || '';
 
-  // Age → DOB (best-effort only – ideally backend should store real DOB)
   if (profile.age != null && !isNaN(profile.age)) {
     const approxYear = new Date().getFullYear() - Number(profile.age);
     document.getElementById('profile-dob').value = `${approxYear}-01-01`;
@@ -113,12 +107,10 @@ function displayProfile(profile) {
     document.getElementById('profile-dob').value = '';
   }
 
-  // ---- Health form ----
   document.getElementById('health-blood-type').value = profile.bloodType || '';
   document.getElementById('health-height').value     = profile.height    ?? '';
   document.getElementById('health-weight').value     = profile.weight    ?? '';
 
-  // Symptoms: "allergies; conditions; medications"
   const parts = (profile.symptoms || '').split(';').map(s => s.trim());
   document.getElementById('health-allergies').value   = parts[0] || '';
   document.getElementById('health-conditions').value  = parts[1] || '';
@@ -158,7 +150,7 @@ async function updateHealthInfo() {
 
     if (response.ok) {
       alert('Health information updated successfully!');
-      // Prefer refreshing from server
+
       if (typeof loadDashboardData === 'function') {
         await loadDashboardData();
       } else {

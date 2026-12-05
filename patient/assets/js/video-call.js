@@ -20,7 +20,8 @@ async function startVideoCall(appointmentId) {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     if (paymentResponse.ok) {
-      const payment = await paymentResponse.json();
+      const paymentResult = await paymentResponse.json();
+      const payment = paymentResult.data;
       if (payment.status !== 'COMPLETED') {
         alert('Payment is not completed. Please complete the payment to start the video call.');
         initiatePayment(appointmentId);

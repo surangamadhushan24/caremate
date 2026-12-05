@@ -86,7 +86,7 @@ async function createAppointment() {
       sentMessage.textContent = 'Appointment created. Please complete the payment to confirm.';
       initiatePayment(appointment.id, formData.get('amount'));
     } else {
-      const error = await response.text(); // Use text() to handle non-JSON responses
+      const error = await response.text(); 
       errorMessage.textContent = error || 'Failed to book appointment';
       errorMessage.style.display = 'block';
       if (response.status === 401) {
@@ -125,7 +125,8 @@ function displayAppointments(appointments) {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       });
       if (paymentResponse.ok) {
-        const payment = await paymentResponse.json();
+        const paymentResult = await paymentResponse.json();
+        const payment = paymentResult.data;
         paymentStatus = payment.status || 'PENDING';
       } else if (paymentResponse.status === 404) {
         paymentStatus = 'NOT_FOUND';
@@ -165,7 +166,8 @@ function displayAppointments(appointments) {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       });
       if (paymentResponse.ok) {
-        const payment = await paymentResponse.json();
+        const paymentResult = await paymentResponse.json();
+        const payment = paymentResult.data;
         paymentStatus = payment.status || 'PENDING';
       } else if (paymentResponse.status === 404) {
         paymentStatus = 'NOT_FOUND';
