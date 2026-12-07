@@ -21,7 +21,7 @@ async function startVideoCall(appointmentId) {
     });
     if (paymentResponse.ok) {
       const paymentResult = await paymentResponse.json();
-      const payment = paymentResult.data;
+      const payment = paymentResult.data || paymentResult;
       if (payment.status !== 'COMPLETED') {
         alert('Payment is not completed. Please complete the payment to start the video call.');
         initiatePayment(appointmentId);
@@ -31,6 +31,8 @@ async function startVideoCall(appointmentId) {
       alert('No payment found for this appointment. Please complete the payment.');
       initiatePayment(appointmentId);
       return;
+    } else {
+      throw new Error('Failed to verify appointment payment');
     }
 
     const response = await fetch(`http://localhost:8080/api/video-calls/appointment/${appointmentId}`, {
@@ -47,8 +49,9 @@ async function startVideoCall(appointmentId) {
       throw new Error(errorText || 'Failed to start video call');
     }
 
-    const videoCallData = await response.json();
-    if (!videoCallData.roomId) {
+    const result = await response.json();
+    const videoCallData = result.data || result;
+    if (result.success === false || !videoCallData.roomId || !videoCallData.videoCallId) {
       throw new Error('Invalid video call data');
     }
 
