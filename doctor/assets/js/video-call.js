@@ -5,6 +5,10 @@ let currentVideoCallId = null;
 async function startVideoCall(appointmentId) {
     currentAppointmentId = appointmentId;
     try {
+        if (!appointmentId || !Number.isFinite(Number(appointmentId))) {
+            throw new Error('Invalid appointment ID');
+        }
+
         const token = localStorage.getItem('token');
         if (!token) {
             throw new Error('No authentication token found. Please log in again.');
@@ -15,21 +19,31 @@ async function startVideoCall(appointmentId) {
             throw new Error('WebRTC is not supported in this browser.');
         }
 
-        // Request video call creation
-        const response = await fetch('http://localhost:8080/api/video-calls/appointment/' + appointmentId, {
-            method: 'GET',
+        let response = await fetch(`http://localhost:8080/api/video-calls/appointment/${appointmentId}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
         });
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.message || `HTTP ${response.status}: Failed to create video call`);
+        if (response.status === 404) {
+            response = await fetch('http://localhost:8080/api/video-calls', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ appointmentId: Number(appointmentId) })
+            });
         }
 
-        const videoCallData = await response.json();
-        if (!videoCallData.roomId) {
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || `HTTP ${response.status}: Failed to load video call`);
+        }
+
+        const result = await response.json();
+        const videoCallData = result.data || result;
+        if (result.success === false || !videoCallData.roomId || !videoCallData.videoCallId) {
             throw new Error('Invalid video call data received from server');
         }
 
