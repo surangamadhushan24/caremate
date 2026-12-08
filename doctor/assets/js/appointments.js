@@ -27,7 +27,7 @@ function displayAppointments(appointments) {
             <td>${appointment.symptoms || 'Not specified'}</td>
             <td>${appointment.type || 'Regular'}</td>
             <td>
-                <button class="btn btn-sm btn-primary" onclick="startVideoCall('${appointment.id}')">Start Call</button>
+                ${createVideoCallButton(appointment.id, appointment.date, 'Start Call')}
                 <button class="btn btn-sm btn-info" onclick="showPrescriptionModal('${appointment.id}', '${patientName}')">Prescribe</button>
             </td>
         `;
@@ -48,7 +48,7 @@ function displayAppointments(appointments) {
             <td>${appointment.type || 'Regular'}</td>
             <td><span class="badge bg-success">Confirmed</span></td>
             <td>
-                <button class="btn btn-sm btn-primary" onclick="startVideoCall('${appointment.id}')">Start Call</button>
+                ${createVideoCallButton(appointment.id, appointment.date, 'Start Call')}
                 <button class="btn btn-sm btn-info" onclick="showPrescriptionModal('${appointment.id}', '${patientName}')">Prescribe</button>
             </td>
         `;
