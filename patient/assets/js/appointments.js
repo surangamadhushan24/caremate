@@ -144,7 +144,7 @@ function displayAppointments(appointments) {
       <td><span class="badge bg-${appointment.status === 'CONFIRMED' ? 'success' : 'warning'}">${appointment.status}</span></td>
       <td><span class="badge bg-${paymentStatus === 'COMPLETED' ? 'success' : paymentStatus === 'PENDING' ? 'warning' : paymentStatus === 'NOT_FOUND' ? 'secondary' : 'danger'}">${paymentStatus}</span></td>
       <td>
-        ${appointment.meetingLink && paymentStatus === 'COMPLETED' ? `<button class="btn btn-sm btn-primary" onclick="startVideoCall(${appointment.id})">Start Video</button>` : ''}
+        ${appointment.meetingLink && paymentStatus === 'COMPLETED' ? createVideoCallButton(appointment.id, appointment.date, 'Start Video') : ''}
         ${paymentStatus !== 'COMPLETED' && paymentStatus !== 'NOT_FOUND' ? `<button class="btn btn-sm btn-warning" onclick="initiatePayment(${appointment.id})">Pay Now</button>` : ''}
         <button class="btn btn-sm btn-danger" onclick="cancelAppointment(${appointment.id})">Cancel</button>
       </td>
@@ -185,6 +185,7 @@ function displayAppointments(appointments) {
       <td><span class="badge bg-secondary">${appointment.status}</span></td>
       <td><span class="badge bg-${paymentStatus === 'COMPLETED' ? 'success' : paymentStatus === 'PENDING' ? 'warning' : paymentStatus === 'NOT_FOUND' ? 'secondary' : 'danger'}">${paymentStatus}</span></td>
       <td>
+        ${appointment.meetingLink && paymentStatus === 'COMPLETED' ? createVideoCallButton(appointment.id, appointment.date, 'Start Video') : ''}
         <button class="btn btn-sm btn-info" onclick="viewAppointmentDetails(${appointment.id})">Details</button>
       </td>
     `;

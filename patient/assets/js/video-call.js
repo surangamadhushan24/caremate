@@ -2,9 +2,41 @@ let jitsiApi = null;
 let currentAppointmentId = null;
 let currentVideoCallId = null;
 
-async function startVideoCall(appointmentId) {
+const VIDEO_CALL_WINDOW_MS = 60 * 60 * 1000;
+
+function isVideoCallAvailable(appointmentStart) {
+  const startTime = Number(appointmentStart);
+  const now = Date.now();
+  return Number.isFinite(startTime) &&
+    now >= startTime &&
+    now <= startTime + VIDEO_CALL_WINDOW_MS;
+}
+
+function createVideoCallButton(appointmentId, appointmentDate, label) {
+  const startTime = new Date(appointmentDate).getTime();
+  const enabled = isVideoCallAvailable(startTime);
+  return `<button class="btn btn-sm btn-primary appointment-video-call" data-appointment-start="${startTime}" onclick="startVideoCall(${appointmentId}, ${startTime})" ${enabled ? '' : 'disabled'} title="${enabled ? 'Start video call' : 'Available from the appointment time until one hour later'}">${label}</button>`;
+}
+
+function refreshVideoCallButtons() {
+  document.querySelectorAll('.appointment-video-call').forEach(button => {
+    const enabled = isVideoCallAvailable(button.dataset.appointmentStart);
+    button.disabled = !enabled;
+    button.title = enabled
+      ? 'Start video call'
+      : 'Available from the appointment time until one hour later';
+  });
+}
+
+setInterval(refreshVideoCallButtons, 30000);
+
+async function startVideoCall(appointmentId, appointmentStart) {
   if (!appointmentId) {
     alert('Invalid appointment ID');
+    return;
+  }
+  if (!isVideoCallAvailable(appointmentStart)) {
+    alert('The video call is available only from the appointment start time until one hour later.');
     return;
   }
   currentAppointmentId = parseInt(appointmentId);
