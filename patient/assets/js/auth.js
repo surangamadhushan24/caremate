@@ -1,4 +1,7 @@
 async function checkAuthStatus() {
+  const logoutButton = document.getElementById('logout-btn');
+  logoutButton.hidden = true;
+
   const token = localStorage.getItem('token');
   if (!token) {
     alert('Please log in to access the dashboard.');
@@ -26,6 +29,8 @@ async function checkAuthStatus() {
       }
 
       currentUser = user;
+      logoutButton.hidden = false;
+      document.body.hidden = false;
       updateUIForLoggedInUser(user);
     } else {
       alert('Authentication failed. Please log in again.');
@@ -41,6 +46,7 @@ async function checkAuthStatus() {
 }
 
 function logout() {
+  document.getElementById('logout-btn').hidden = true;
   localStorage.removeItem('token');
   window.location.href = '../index.html';
 }

@@ -2,6 +2,7 @@ let currentUser = null;
 document.addEventListener('DOMContentLoaded', function () {
   checkAuthStatus();
   loadDashboardData();
+  
 
   document.getElementById('logout-btn').addEventListener('click', function (e) {
     e.preventDefault();
