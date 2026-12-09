@@ -64,6 +64,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 async function checkAuthStatus() {
+  updateUIForLoggedOutUser();
+
   const token = localStorage.getItem('token');
   if (token) {
     try {
@@ -127,8 +129,8 @@ async function login() {
 }
 
 function updateUIForLoggedInUser(user) {
-  document.getElementById('auth-links').style.display = 'none';
-  document.getElementById('user-info').style.display = 'flex';
+  document.getElementById('auth-links').classList.remove('d-md-flex');
+  document.getElementById('user-info').classList.add('d-md-flex');
   document.getElementById('user-role').textContent = `Hi, ${user.name}`;
 }
 
@@ -192,8 +194,8 @@ function logout() {
 
 
 function updateUIForLoggedOutUser() {
-  document.getElementById('auth-links').style.display = 'flex';
-  document.getElementById('user-info').style.display = 'none';
+  document.getElementById('auth-links').classList.add('d-md-flex');
+  document.getElementById('user-info').classList.remove('d-md-flex');
 }
 
 function redirectToDashboard() {
