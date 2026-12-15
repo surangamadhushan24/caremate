@@ -140,7 +140,7 @@ function displayAppointments(appointments) {
     row.innerHTML = `
       <td>${new Date(appointment.date).toLocaleString()}</td>
       <td>${appointment.doctor?.name || appointment.doctorName || 'Unknown'}</td>
-      <td>${appointment.doctor?.specialty || 'N/A'}</td>
+      <td>${appointment.doctor?.doctorSpecialty || appointment.doctorSpecialty || 'N/A'}</td>
       <td><span class="badge bg-${appointment.status === 'CONFIRMED' ? 'success' : 'warning'}">${appointment.status}</span></td>
       <td><span class="badge bg-${paymentStatus === 'COMPLETED' ? 'success' : paymentStatus === 'PENDING' ? 'warning' : paymentStatus === 'NOT_FOUND' ? 'secondary' : 'danger'}">${paymentStatus}</span></td>
       <td>
@@ -180,8 +180,8 @@ function displayAppointments(appointments) {
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${new Date(appointment.date).toLocaleString()}</td>
-      <td>${appointment.doctor?.name || 'Unknown'}</td>
-      <td>${appointment.doctor?.specialty || 'N/A'}</td>
+      <td>${appointment.doctor?.doctorName || appointment.doctorName ||  'Unknown'}</td>
+      <td>${appointment.doctor?.doctorSpecialty || appointment.doctorSpecialty || 'N/A'}</td>
       <td><span class="badge bg-secondary">${appointment.status}</span></td>
       <td><span class="badge bg-${paymentStatus === 'COMPLETED' ? 'success' : paymentStatus === 'PENDING' ? 'warning' : paymentStatus === 'NOT_FOUND' ? 'secondary' : 'danger'}">${paymentStatus}</span></td>
       <td>

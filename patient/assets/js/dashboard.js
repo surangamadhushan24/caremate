@@ -136,7 +136,7 @@ function displayRecentActivities(appointments, prescriptions) {
       id: appointment.id,
       date: new Date(appointment.date),
       type: 'Appointment',
-      description: `Appointment with Dr. ${appointment.doctor?.name || 'Unknown'} (${appointment.doctor?.specialty || 'N/A'})`,
+      description: `Appointment with Dr. ${appointment.doctor?.doctorName || appointment.doctorName || 'Unknown'} (${appointment.doctor?.doctorSpecialty || appointment.doctorSpecialty || 'N/A'})`,
       status: new Date(appointment.date) > new Date() ? 'Upcoming' : 'Completed',
       action: `<button class="btn btn-sm btn-info" onclick="viewAppointmentDetails(${appointment.id})">View Details</button>`
     })),
