@@ -48,6 +48,9 @@ under `assets/vendor/`.
 1. Clone or download the repository.
 2. Serve the project root with a local web server and open `index.html`.
 3. Dashboard API requests expect the application backend at `http://localhost:8080`.
+Doctor and appointment list requests use zero-based `page` and `size` query
+parameters. Their responses must provide the current list as `data` or
+`content`, along with a numeric `totalPages` value for the pagination controls.
 
 ## Dependencies
 - Bootstrap

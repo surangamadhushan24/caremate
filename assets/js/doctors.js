@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-  loadDoctors();
+  loadDoctors(0);
 
   document.getElementById('specialty').addEventListener('change', function () {
     const specialty = this.value;
@@ -9,20 +9,33 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-async function loadDoctors() {
+const doctorsPageSize = 6;
+let doctorsPageRequestId = 0;
+
+async function loadDoctors(page = 0) {
+  const requestId = ++doctorsPageRequestId;
   try {
-    const response = await fetch('http://localhost:8080/doctors');
-    if (response.ok) {
-      const result = await response.json();
-      
-      const doctors = result.data || [];
-      
-      displayDoctors(doctors);
-    } else {
-      console.error('Failed to load doctors:', response.status);
+    const response = await fetch(`http://localhost:8080/doctors?page=${page}&size=${doctorsPageSize}`);
+    if (!response.ok) {
+      throw new Error(`Failed to load doctors: ${response.status}`);
     }
+
+    const paginatedDoctors = readPaginatedResponse(await response.json(), 'doctor');
+    if (requestId !== doctorsPageRequestId) return;
+
+    displayDoctors(paginatedDoctors.items);
+    renderPaginationControls(
+      document.getElementById('doctors-pagination'),
+      page,
+      paginatedDoctors.totalPages,
+      loadDoctors
+    );
   } catch (error) {
+    if (requestId !== doctorsPageRequestId) return;
     console.error('Error loading doctors:', error);
+    document.getElementById('doctors-list').innerHTML =
+      '<p class="text-danger">Failed to load doctors.</p>';
+    renderPaginationControls(document.getElementById('doctors-pagination'), 0, 0, loadDoctors);
   }
 }
 

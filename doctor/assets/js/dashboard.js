@@ -1,5 +1,7 @@
 // Global variables
 let currentUser = null;
+const appointmentsPageSize = 10;
+let appointmentsPageRequestId = 0;
 // DOM Ready
 document.addEventListener('DOMContentLoaded', function () {
     // Check authentication
@@ -89,7 +91,7 @@ function getApiResponseList(responseData, resourceName) {
 async function loadDashboardData() {
     try {
         const [appointmentsRes, patientsRes, prescriptionsRes, profileRes] = await Promise.all([
-            fetch('http://localhost:8080/appointments/doctor', {
+            fetch(`http://localhost:8080/appointments/doctor?page=0&size=${appointmentsPageSize}`, {
                 headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
             }),
             fetch('http://localhost:8080/patients', {
@@ -104,8 +106,14 @@ async function loadDashboardData() {
         ]);
 
         if (appointmentsRes.ok) {
-            const appointments = getApiResponseList(await appointmentsRes.json(), 'appointment');
-            displayAppointments(appointments);
+            const paginatedAppointments = readPaginatedResponse(await appointmentsRes.json(), 'appointment');
+            displayAppointments(paginatedAppointments.items);
+            renderPaginationControls(
+                document.getElementById('appointments-pagination'),
+                0,
+                paginatedAppointments.totalPages,
+                loadAppointmentsPage
+            );
         } else {
             console.error('Failed to load appointments:', await appointmentsRes.text());
         }
@@ -136,5 +144,36 @@ async function loadDashboardData() {
     } catch (error) {
         console.error('Error loading dashboard data:', error);
         alert('Failed to load dashboard data. Please try again.');
+    }
+}
+
+async function loadAppointmentsPage(page) {
+    const requestId = ++appointmentsPageRequestId;
+    try {
+        const response = await fetch(
+            `http://localhost:8080/appointments/doctor?page=${page}&size=${appointmentsPageSize}`,
+            { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
+        );
+        if (!response.ok) {
+            throw new Error(`Failed to load appointments: ${response.status}`);
+        }
+
+        const paginatedAppointments = readPaginatedResponse(await response.json(), 'appointment');
+        if (requestId !== appointmentsPageRequestId) return;
+
+        displayAppointments(paginatedAppointments.items);
+        renderPaginationControls(
+            document.getElementById('appointments-pagination'),
+            page,
+            paginatedAppointments.totalPages,
+            loadAppointmentsPage
+        );
+    } catch (error) {
+        if (requestId !== appointmentsPageRequestId) return;
+        console.error('Error loading appointments page:', error);
+        document.getElementById('upcoming-appointments-list').innerHTML =
+            '<tr><td colspan="6" class="text-center">Error loading appointments.</td></tr>';
+        document.getElementById('past-appointments-list').innerHTML =
+            '<tr><td colspan="6" class="text-center">Error loading appointments.</td></tr>';
     }
 }

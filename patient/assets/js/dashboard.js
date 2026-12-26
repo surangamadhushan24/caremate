@@ -1,4 +1,7 @@
 let currentUser = null;
+const appointmentsPageSize = 10;
+let appointmentsPageRequestId = 0;
+
 document.addEventListener('DOMContentLoaded', function () {
   checkAuthStatus();
   loadDashboardData();
@@ -66,7 +69,7 @@ async function loadDashboardData() {
     }
 
     const [appointmentsRes, prescriptionsRes, profileRes] = await Promise.all([
-      fetch('http://localhost:8080/appointments', {
+      fetch(`http://localhost:8080/appointments?page=0&size=${appointmentsPageSize}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       }),
       fetch('http://localhost:8080/prescriptions', {
@@ -83,11 +86,15 @@ async function loadDashboardData() {
 
     if (appointmentsRes.ok) {
       const responseData = await appointmentsRes.json();
-      appointments = Array.isArray(responseData) ? responseData : responseData?.data;
-      if (!Array.isArray(appointments)) {
-        throw new TypeError('Expected appointment data to be an array');
-      }
+      const paginatedAppointments = readPaginatedResponse(responseData, 'appointment');
+      appointments = paginatedAppointments.items;
       displayAppointments(appointments);
+      renderPaginationControls(
+        document.getElementById('appointments-pagination'),
+        0,
+        paginatedAppointments.totalPages,
+        loadAppointmentsPage
+      );
     } else {
       console.error('Failed to fetch appointments:', appointmentsRes.status);
       document.getElementById('upcoming-appointments').innerHTML = `
@@ -124,6 +131,37 @@ async function loadDashboardData() {
         <td colspan="4" class="text-center">Error loading recent activities.</td>
       </tr>
     `;
+  }
+}
+
+async function loadAppointmentsPage(page) {
+  const requestId = ++appointmentsPageRequestId;
+  try {
+    const response = await fetch(
+      `http://localhost:8080/appointments?page=${page}&size=${appointmentsPageSize}`,
+      { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
+    );
+    if (!response.ok) {
+      throw new Error(`Failed to fetch appointments: ${response.status}`);
+    }
+
+    const paginatedAppointments = readPaginatedResponse(await response.json(), 'appointment');
+    if (requestId !== appointmentsPageRequestId) return;
+
+    displayAppointments(paginatedAppointments.items);
+    renderPaginationControls(
+      document.getElementById('appointments-pagination'),
+      page,
+      paginatedAppointments.totalPages,
+      loadAppointmentsPage
+    );
+  } catch (error) {
+    if (requestId !== appointmentsPageRequestId) return;
+    console.error('Error loading appointments page:', error);
+    document.getElementById('upcoming-appointments').innerHTML =
+      '<tr><td colspan="6" class="text-center">Error loading appointments.</td></tr>';
+    document.getElementById('past-appointments').innerHTML =
+      '<tr><td colspan="6" class="text-center">Error loading appointments.</td></tr>';
   }
 }
 
