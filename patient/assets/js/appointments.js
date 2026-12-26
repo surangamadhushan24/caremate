@@ -103,7 +103,10 @@ async function createAppointment() {
   }
 }
 
+let appointmentRenderId = 0;
+
 function displayAppointments(appointments) {
+  const renderId = ++appointmentRenderId;
   const now = new Date();
   const upcomingAppointments = appointments.filter(a => new Date(a.date) > now);
   const pastAppointments = appointments.filter(a => new Date(a.date) <= now);
@@ -136,6 +139,8 @@ function displayAppointments(appointments) {
       paymentStatus = 'ERROR';
     }
 
+    if (renderId !== appointmentRenderId) return;
+
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${new Date(appointment.date).toLocaleString()}</td>
@@ -151,6 +156,9 @@ function displayAppointments(appointments) {
     `;
     upcomingTable.appendChild(row);
   });
+  if (upcomingAppointments.length === 0) {
+    upcomingTable.innerHTML = '<tr><td colspan="6" class="text-center">No upcoming appointments on this page.</td></tr>';
+  }
 
   const pastTable = document.getElementById('past-appointments');
   pastTable.innerHTML = '';
@@ -177,6 +185,8 @@ function displayAppointments(appointments) {
       paymentStatus = 'ERROR';
     }
 
+    if (renderId !== appointmentRenderId) return;
+
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${new Date(appointment.date).toLocaleString()}</td>
@@ -191,6 +201,9 @@ function displayAppointments(appointments) {
     `;
     pastTable.appendChild(row);
   });
+  if (pastAppointments.length === 0) {
+    pastTable.innerHTML = '<tr><td colspan="6" class="text-center">No past appointments on this page.</td></tr>';
+  }
 }
 
 async function cancelAppointment(appointmentId) {

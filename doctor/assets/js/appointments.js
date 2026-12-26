@@ -54,6 +54,9 @@ function displayAppointments(appointments) {
         `;
         upcomingTable.appendChild(row);
     });
+    if (upcomingAppointments.length === 0) {
+        upcomingTable.innerHTML = '<tr><td colspan="6" class="text-center">No upcoming appointments on this page.</td></tr>';
+    }
 
     // Display past appointments in appointments section
     const pastTable = document.getElementById('past-appointments-list');
@@ -74,15 +77,24 @@ function displayAppointments(appointments) {
         `;
         pastTable.appendChild(row);
     });
+    if (pastAppointments.length === 0) {
+        pastTable.innerHTML = '<tr><td colspan="6" class="text-center">No past appointments on this page.</td></tr>';
+    }
 
     // Populate appointment dropdown in prescription form
     const appointmentSelect = document.getElementById('prescription-appointment');
-    appointmentSelect.innerHTML = '<option value="">Select Appointment</option>';
+    const existingAppointmentIds = new Set(
+        Array.from(appointmentSelect.options, option => option.value)
+    );
     appointments.forEach(appointment => {
+        if (existingAppointmentIds.has(String(appointment.id))) {
+            return;
+        }
         const patientName = appointment.patient?.name || appointment.patientName || 'Unknown';
         const option = document.createElement('option');
         option.value = appointment.id;
         option.textContent = `${patientName} - ${new Date(appointment.date).toLocaleString()}`;
         appointmentSelect.appendChild(option);
+        existingAppointmentIds.add(String(appointment.id));
     });
 }
